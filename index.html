@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayBnB | Full Calendar Booking Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", sans-serif;
+      margin: 0;
+      background-color: #fafafa;
+      color: #333;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      background-color: #fff;
+      border-bottom: 1px solid #eee;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: #FF385C;
+    }
+
+    main {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 2rem auto;
+      gap: 2rem;
+      padding: 0 1rem;
+    }
+
+    .listing-info {
+      flex: 2;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .hero {
+      width: 100%;
+      height: 400px;
+      background-image: url('https://via.placeholder.com/1000x400?text=Lisbon+Apartment');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .content {
+      padding: 2rem;
+    }
+
+    .content h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .location {
+      color: #777;
+      margin-bottom: 1rem;
+    }
+
+    .details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .details div {
+      background: #f5f5f5;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      font-size: 0.9rem;
+    }
+
+    /* Booking Box */
+    .booking-box {
+      flex: 1;
+      position: sticky;
+      top: 100px;
+      height: fit-content;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.05);
+      padding: 1.5rem;
+      border: 1px solid #eee;
+    }
+
+    .booking-box .price {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #FF385C;
+      margin-bottom: 1rem;
+    }
+
+    /* Calendar Controls */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .calendar-nav button {
+      background: none;
+      border: none;
+      color: #FF385C;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0.3rem 0.8rem;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin: 1rem 0;
+    }
+
+    .calendar div {
+      text-align: center;
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .calendar .header {
+      font-weight: bold;
+      background: #f5f5f5;
+      cursor: default;
+    }
+
+    .calendar .day {
+      background: #fff;
+      border: 1px solid #ddd;
+    }
+
+    .calendar .unavailable {
+      background: #ffe6e6;
+      color: #999;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    .calendar .selected {
+      background: #FF385C;
+      color: white;
+      font-weight: bold;
+    }
+
+    .calendar .in-range {
+      background: #ffd6de;
+    }
+
+    .total {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .error {
+      color: #FF385C;
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      display: none;
+    }
+
+    .book-btn {
+      background-color: #FF385C;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .book-btn:hover {
+      background-color: #e63555;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        flex-direction: column;
+      }
+      .booking-box {
+        position: static;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>StayBnB</h1>
+  </header>
+
+  <main>
+    <div class="listing-info">
+      <div class="hero"></div>
+      <div class="content">
+        <h2>Cozy Modern Apartment in Downtown</h2>
+        <p class="location">Lisbon, Portugal</p>
+        <div class="details">
+          <div>2 Guests</div><div>1 Bedroom</div><div>1 Bed</div><div>1 Bath</div><div>Free Wi-Fi</div>
+        </div>
+        <p>Experience a stylish stay in this centrally located apartment. Perfect for couples or solo travelers seeking comfort and convenience in Lisbon’s historic center.</p>
+      </div>
+    </div>
+
+    <aside class="booking-box">
+      <div class="price">$120 / night</div>
+
+      <div class="calendar-header">
+        <button id="prev-month">←</button>
+        <div id="calendar-title"></div>
+        <button id="next-month">→</button>
+      </div>
+
+      <div class="calendar" id="calendar"></div>
+
+      <label>Guests</label>
+      <select id="guests">
+        <option value="1">1 Guest</option>
+        <option value="2">2 Guests</option>
+        <option value="3">3 Guests</option>
+        <option value="4">4 Guests</option>
+      </select>
+      <div class="error" id="error-msg"></div>
+      <div class="total" id="total">Total: $0</div>
+      <button class="book-btn" onclick="bookNow()">Book Now</button>
+    </aside>
+  </main>
+
+  <footer style="text-align:center;padding:2rem;color:#777;">© 2025 StayBnB • Inspired by Airbnb</footer>
+
+  <script>
+    const baseRate = 120;
+    const guestFee = 20;
+    const unavailableDates = [
+      "2025-11-02", "2025-11-03", "2025-11-15",
+      "2025-12-24", "2025-12-25", "2025-12-31"
+    ];
+
+    const calendar = document.getElementById("calendar");
+    const calendarTitle = document.getElementById("calendar-title");
+    const totalDisplay = document.getElementById("total");
+    const errorMsg = document.getElementById("error-msg");
+    const guests = document.getElementById("guests");
+
+    const prevBtn = document.getElementById("prev-month");
+    const nextBtn = document.getElementById("next-month");
+
+    let selectedStart = null;
+    let selectedEnd = null;
+    let viewYear, viewMonth;
+
+    function generateCalendar(year, month) {
+      viewYear = year;
+      viewMonth = month;
+      calendar.innerHTML = "";
+      const date = new Date(year, month);
+      const monthName = date.toLocaleString("default", { month: "long" });
+      calendarTitle.textContent = `${monthName} ${year}`;
+
+      const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      daysOfWeek.forEach(d => {
+        const div = document.createElement("div");
+        div.className = "header";
+        div.textContent = d;
+        calendar.appendChild(div);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) calendar.appendChild(document.createElement("div"));
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const dateStr = dateObj.toISOString().split("T")[0];
+        const cell = document.createElement("div");
+        cell.classList.add("day");
+        cell.textContent = day;
+        cell.dataset.date = dateStr;
+
+        if (unavailableDates.includes(dateStr)) {
+          cell.classList.add("unavailable");
+        } else {
+          cell.addEventListener("click", () => selectDate(dateStr));
+        }
+
+        calendar.appendChild(cell);
+      }
+      highlightSelection();
+    }
+
+    function selectDate(dateStr) {
+      if (!selectedStart || (selectedStart && selectedEnd)) {
+        selectedStart = dateStr;
+        selectedEnd = null;
+      } else {
+        if (new Date(dateStr) < new Date(selectedStart)) {
+          selectedEnd = selectedStart;
+          selectedStart = dateStr;
+        } else {
+          selectedEnd = dateStr;
+        }
+      }
+      highlightSelection();
+      calculateTotal();
+    }
+
+    function highlightSelection() {
+      const cells = document.querySelectorAll(".calendar .day");
+      cells.forEach(cell => {
+        cell.classList.remove("selected", "in-range");
+        const dateStr = cell.dataset.date;
+        if (!dateStr) return;
+        if (dateStr === selectedStart || dateStr === selectedEnd) {
+          cell.classList.add("selected");
+        } else if (selectedStart && selectedEnd && new Date(dateStr) > new Date(selectedStart) && new Date(dateStr) < new Date(selectedEnd)) {
+          cell.classList.add("in-range");
+        }
+      });
+    }
+
+    function calculateTotal() {
+      errorMsg.style.display = "none";
+      if (!selectedStart || !selectedEnd) {
+        totalDisplay.textContent = "Total: $0";
+        return;
+      }
+
+      const start = new Date(selectedStart);
+      const end = new Date(selectedEnd);
+      const nights = (end - start) / (1000 * 60 * 60 * 24);
+
+      if (nights <= 0) {
+        showError("⚠️ Please select a valid date range.");
+        return;
+      }
+
+      // Check for unavailable dates in range
+      for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+        const iso = d.toISOString().split("T")[0];
+        if (unavailableDates.includes(iso)) {
+          showError("❌ Range includes unavailable dates.");
+          totalDisplay.textContent = "Total: $0";
+          return;
+        }
+      }
+
+      const numGuests = parseInt(guests.value);
+      const total = (baseRate * nights) + (guestFee * (numGuests - 1) * nights);
+      totalDisplay.textContent = `Total: $${total.toFixed(2)} (${nights} nights)`;
+    }
+
+    function showError(msg) {
+      errorMsg.style.display = "block";
+      errorMsg.textContent = msg;
+    }
+
+    function bookNow() {
+      if (!selectedStart || !selectedEnd) {
+        showError("Please select your check-in and check-out dates.");
+        return;
+      }
+      if (errorMsg.style.display === "block") return;
+      alert(`🎉 Booking confirmed!\nStay from ${selectedStart} to ${selectedEnd}.`);
+    }
+
+    // Month navigation
+    prevBtn.addEventListener("click", () => {
+      if (viewMonth === 0) {
+        viewMonth = 11;
+        viewYear--;
+      } else viewMonth--;
+      generateCalendar(viewYear, viewMonth);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (viewMonth === 11) {
+        viewMonth = 0;
+        viewYear++;
+      } else viewMonth++;
+      generateCalendar(viewYear, viewMonth);
+    });
+
+    // Initialize
+    const today = new Date();
+    generateCalendar(today.getFullYear(), today.getMonth());
+    guests.addEventListener("change", calculateTotal);
+  </script>
+</body>
+</html>
